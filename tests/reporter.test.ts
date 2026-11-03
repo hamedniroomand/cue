@@ -4,7 +4,8 @@ import { eventMethod, formatEvent, makeEventPrinter } from '@/reporter';
 import type { Spinner } from '@/spinner';
 import type { CueEvent } from '@/stages/context';
 
-const strip = (s: string) => s.replace(/\[[0-9;]*m/g, '');
+// oxlint-disable-next-line no-control-regex -- this strips ANSI color codes from consola output
+const strip = (s: string) => s.replace(/\u001b\[[0-9;]*m/g, '');
 
 function event(overrides: Partial<CueEvent> = {}): CueEvent {
   return {
