@@ -127,7 +127,7 @@ tests/helpers/          # makeFakeExec (scripted subprocess replay), makeFakeAda
 - The pilot/target repo may be empty: `WorktreeManager.create` bootstraps an empty
   initial commit (`--allow-empty`) and pushes it when `origin/<baseBranch>` is missing.
 - `claude` CLI flag spellings (`--allowedTools`, `--max-turns`, `--output-format
-stream-json --verbose`) are version-dependent; if the adapter breaks after a CLI
+  stream-json --verbose`) are version-dependent; if the adapter breaks after a CLI
   update, check `claude --help` first.
 - Cue runs **from inside the target repo** (cwd = repoPath); all per-project
   state lives in the target's `.cue/` directory. Every config field is optional
