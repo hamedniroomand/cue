@@ -5,7 +5,7 @@ export function makeEnvSpy(stdout: string): { exec: Exec; env: () => Record<stri
   let seenEnv: Record<string, string> = {};
   const exec: Exec = async (_cmd, opts) => {
     seenEnv = opts?.env ?? {};
-    return { code: 0, stdout, stderr: '' };
+    return { code: 0, stdout, stderr: '', timedOut: false };
   };
   return { exec, env: () => seenEnv };
 }

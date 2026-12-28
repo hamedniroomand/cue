@@ -47,6 +47,19 @@ describe('runGate', () => {
     expect(calls).toHaveLength(1);
   });
 
+  test('names a timed-out gate command and its limit', async () => {
+    const { exec } = makeFakeExec([
+      {
+        match: ['sh', '-c', 'bun test'],
+        result: { code: 143, timedOut: true, stdout: 'partial' },
+      },
+    ]);
+    const r = await runGate(exec, '/wt', { test: 'bun test' }, POSIX);
+    expect(r.ok).toBe(false);
+    expect(r.output).toContain('gate timed out after 10 min: bun test');
+    expect(r.output).toContain('partial');
+  });
+
   test('runs gate commands through cmd on windows', async () => {
     const { exec, calls } = makeFakeExec([
       { match: ['cmd', '/d', '/s', '/c', 'bun test'] },
@@ -79,6 +92,18 @@ describe('runSetup', () => {
     ]);
     await expect(runSetup(exec, '/wt/issue-7', 'bun install', POSIX)).rejects.toThrow(
       'registry unreachable',
+    );
+  });
+
+  test('names a timed-out setup command and its limit', async () => {
+    const { exec } = makeFakeExec([
+      {
+        match: ['sh', '-c', 'bun install'],
+        result: { code: 143, timedOut: true, stderr: 'still installing' },
+      },
+    ]);
+    await expect(runSetup(exec, '/wt/issue-7', 'bun install', POSIX)).rejects.toThrow(
+      'worktree setup timed out after 15 min: bun install',
     );
   });
 });

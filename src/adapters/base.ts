@@ -80,6 +80,13 @@ export abstract class JsonlAdapter<TEvent> implements AgentAdapter {
       onLine,
     });
     const events = parseJsonLines<TEvent>(r.stdout);
+    if (r.timedOut) {
+      const detail = r.stderr.slice(0, 500) || r.stdout.slice(-500);
+      throw new AdapterError(
+        `${this.bin} timed out after ${Math.round(opts.timeoutMs / 1000)}s: ${detail}`,
+        events,
+      );
+    }
     if (r.code !== 0) {
       // A timeout kill often leaves stderr empty; the stdout tail is the next
       // best clue to what the agent was doing.
