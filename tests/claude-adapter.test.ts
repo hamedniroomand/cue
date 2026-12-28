@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
+import type { AdapterError } from '@/adapters/base';
 import { ClaudeAdapter } from '@/adapters/claude';
 import type { AgentRunOptions } from '@/adapters/types';
 import { POSIX, WINDOWS } from '@/platform';
@@ -128,6 +129,16 @@ describe('ClaudeAdapter', () => {
       { match: ['claude', '-p'], result: { code: 143, stdout: 'last output before kill' } },
     ]);
     await expect(new ClaudeAdapter(exec).run(OPTS)).rejects.toThrow('last output before kill');
+  });
+
+  test('reports a timed-out run with the timeout limit and partial events', async () => {
+    const { exec } = makeFakeExec([
+      { match: ['claude', '-p'], result: { code: 143, timedOut: true, stdout: STREAM } },
+    ]);
+    const err = await new ClaudeAdapter(exec).run(OPTS).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toContain('timed out after 60s');
+    expect((err as AdapterError).events).toHaveLength(3);
   });
 
   test('scrubs the environment: own key kept, other providers and GH_TOKEN dropped', async () => {

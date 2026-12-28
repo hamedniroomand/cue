@@ -16,7 +16,7 @@ export function makeFakeExec(expected: ExpectedCall[]): { exec: Exec; calls: str
       if (tok !== '*' && cmd[i] !== tok)
         throw new Error(`expected [${next.match.join(' ')}], got [${cmd.join(' ')}]`);
     });
-    const res = { code: 0, stdout: '', stderr: '', ...next.result };
+    const res = { code: 0, stdout: '', stderr: '', timedOut: false, ...next.result };
     if (opts?.onLine) {
       for (const line of res.stdout.split('\n')) if (line.trim()) opts.onLine(line);
     }
